@@ -1,0 +1,264 @@
+    Finished `bench` profile [optimized] target(s) in 0.14s
+     Running benches/orderbook.rs (target/release/deps/orderbook-e2eccc8f1203166e)
+Gnuplot not found, using plotters backend
+Benchmarking direct/resting_limit/new_level
+Benchmarking direct/resting_limit/new_level: Warming up for 3.0000 s
+Benchmarking direct/resting_limit/new_level: Collecting 100 samples in estimated 5.0004 s (26M iterations)
+Benchmarking direct/resting_limit/new_level: Analyzing
+direct/resting_limit/new_level
+                        time:   [154.81 ns 156.54 ns 158.24 ns]
+Found 11 outliers among 100 measurements (11.00%)
+  7 (7.00%) low mild
+  3 (3.00%) high mild
+  1 (1.00%) high severe
+Benchmarking direct/resting_limit/existing_depth_64
+Benchmarking direct/resting_limit/existing_depth_64: Warming up for 3.0000 s
+Benchmarking direct/resting_limit/existing_depth_64: Collecting 100 samples in estimated 5.0159 s (747k iterations)
+Benchmarking direct/resting_limit/existing_depth_64: Analyzing
+direct/resting_limit/existing_depth_64
+                        time:   [373.83 ns 404.00 ns 432.67 ns]
+Found 2 outliers among 100 measurements (2.00%)
+  2 (2.00%) high mild
+
+Benchmarking direct/self_trade_prevention_continue
+Benchmarking direct/self_trade_prevention_continue: Warming up for 3.0000 s
+Benchmarking direct/self_trade_prevention_continue: Collecting 100 samples in estimated 5.0004 s (6.9M iterations)
+Benchmarking direct/self_trade_prevention_continue: Analyzing
+direct/self_trade_prevention_continue
+                        time:   [268.64 ns 273.18 ns 278.62 ns]
+Found 5 outliers among 100 measurements (5.00%)
+  3 (3.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking direct/limit_match/full_one_maker
+Benchmarking direct/limit_match/full_one_maker: Warming up for 3.0000 s
+Benchmarking direct/limit_match/full_one_maker: Collecting 100 samples in estimated 5.0007 s (6.4M iterations)
+Benchmarking direct/limit_match/full_one_maker: Analyzing
+direct/limit_match/full_one_maker
+                        time:   [207.59 ns 216.66 ns 227.77 ns]
+Found 9 outliers among 100 measurements (9.00%)
+  2 (2.00%) high mild
+  7 (7.00%) high severe
+Benchmarking direct/limit_match/partial_maker
+Benchmarking direct/limit_match/partial_maker: Warming up for 3.0000 s
+Benchmarking direct/limit_match/partial_maker: Collecting 100 samples in estimated 5.0030 s (8.2M iterations)
+Benchmarking direct/limit_match/partial_maker: Analyzing
+direct/limit_match/partial_maker
+                        time:   [193.08 ns 196.23 ns 199.11 ns]
+Benchmarking direct/limit_match/sweep_10_levels
+Benchmarking direct/limit_match/sweep_10_levels: Warming up for 3.0000 s
+Benchmarking direct/limit_match/sweep_10_levels: Collecting 100 samples in estimated 5.0026 s (1.7M iterations)
+Benchmarking direct/limit_match/sweep_10_levels: Analyzing
+direct/limit_match/sweep_10_levels
+                        time:   [1.1902 µs 1.2610 µs 1.3457 µs]
+Found 4 outliers among 100 measurements (4.00%)
+  2 (2.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking direct/market_match/full_one_maker
+Benchmarking direct/market_match/full_one_maker: Warming up for 3.0000 s
+Benchmarking direct/market_match/full_one_maker: Collecting 100 samples in estimated 5.0021 s (6.8M iterations)
+Benchmarking direct/market_match/full_one_maker: Analyzing
+direct/market_match/full_one_maker
+                        time:   [245.17 ns 267.52 ns 292.84 ns]
+Found 9 outliers among 100 measurements (9.00%)
+  4 (4.00%) high mild
+  5 (5.00%) high severe
+Benchmarking direct/market_match/empty_unfilled
+Benchmarking direct/market_match/empty_unfilled: Warming up for 3.0000 s
+Benchmarking direct/market_match/empty_unfilled: Collecting 100 samples in estimated 5.0003 s (36M iterations)
+Benchmarking direct/market_match/empty_unfilled: Analyzing
+direct/market_match/empty_unfilled
+                        time:   [41.792 ns 43.254 ns 44.802 ns]
+Found 6 outliers among 100 measurements (6.00%)
+  5 (5.00%) high mild
+  1 (1.00%) high severe
+Benchmarking direct/market_match/sweep_10_levels
+Benchmarking direct/market_match/sweep_10_levels: Warming up for 3.0000 s
+Benchmarking direct/market_match/sweep_10_levels: Collecting 100 samples in estimated 5.0090 s (1.2M iterations)
+Benchmarking direct/market_match/sweep_10_levels: Analyzing
+direct/market_match/sweep_10_levels
+                        time:   [1.3320 µs 1.4037 µs 1.4986 µs]
+Found 5 outliers among 100 measurements (5.00%)
+  4 (4.00%) high mild
+  1 (1.00%) high severe
+
+Benchmarking direct/cancel/depth_1/0
+Benchmarking direct/cancel/depth_1/0: Warming up for 3.0000 s
+Benchmarking direct/cancel/depth_1/0: Collecting 100 samples in estimated 5.0013 s (8.4M iterations)
+Benchmarking direct/cancel/depth_1/0: Analyzing
+direct/cancel/depth_1/0 time:   [202.96 ns 210.77 ns 218.83 ns]
+Found 4 outliers among 100 measurements (4.00%)
+  2 (2.00%) high mild
+  2 (2.00%) high severe
+Benchmarking direct/cancel/depth_64/0
+Benchmarking direct/cancel/depth_64/0: Warming up for 3.0000 s
+Benchmarking direct/cancel/depth_64/0: Collecting 100 samples in estimated 5.0006 s (697k iterations)
+Benchmarking direct/cancel/depth_64/0: Analyzing
+direct/cancel/depth_64/0
+                        time:   [390.20 ns 425.25 ns 462.92 ns]
+Found 3 outliers among 100 measurements (3.00%)
+  3 (3.00%) high mild
+Benchmarking direct/cancel/depth_64/32
+Benchmarking direct/cancel/depth_64/32: Warming up for 3.0000 s
+Benchmarking direct/cancel/depth_64/32: Collecting 100 samples in estimated 5.0240 s (525k iterations)
+Benchmarking direct/cancel/depth_64/32: Analyzing
+direct/cancel/depth_64/32
+                        time:   [366.46 ns 400.41 ns 445.97 ns]
+Found 8 outliers among 100 measurements (8.00%)
+  3 (3.00%) high mild
+  5 (5.00%) high severe
+Benchmarking direct/cancel/depth_64/63
+Benchmarking direct/cancel/depth_64/63: Warming up for 3.0000 s
+Benchmarking direct/cancel/depth_64/63: Collecting 100 samples in estimated 5.0260 s (662k iterations)
+Benchmarking direct/cancel/depth_64/63: Analyzing
+direct/cancel/depth_64/63
+                        time:   [476.66 ns 676.98 ns 1.0308 µs]
+Found 3 outliers among 100 measurements (3.00%)
+  1 (1.00%) high mild
+  2 (2.00%) high severe
+Benchmarking direct/cancel/depth_1024/0
+Benchmarking direct/cancel/depth_1024/0: Warming up for 3.0000 s
+Benchmarking direct/cancel/depth_1024/0: Collecting 100 samples in estimated 5.0263 s (45k iterations)
+Benchmarking direct/cancel/depth_1024/0: Analyzing
+direct/cancel/depth_1024/0
+                        time:   [5.6366 µs 6.3294 µs 7.0351 µs]
+Found 10 outliers among 100 measurements (10.00%)
+  3 (3.00%) high mild
+  7 (7.00%) high severe
+Benchmarking direct/cancel/depth_1024/512
+Benchmarking direct/cancel/depth_1024/512: Warming up for 3.0000 s
+Benchmarking direct/cancel/depth_1024/512: Collecting 100 samples in estimated 5.1141 s (45k iterations)
+Benchmarking direct/cancel/depth_1024/512: Analyzing
+direct/cancel/depth_1024/512
+                        time:   [4.2970 µs 4.6539 µs 5.0731 µs]
+Found 5 outliers among 100 measurements (5.00%)
+  3 (3.00%) high mild
+  2 (2.00%) high severe
+Benchmarking direct/cancel/depth_1024/1023
+Benchmarking direct/cancel/depth_1024/1023: Warming up for 3.0000 s
+Benchmarking direct/cancel/depth_1024/1023: Collecting 100 samples in estimated 5.1861 s (50k iterations)
+Benchmarking direct/cancel/depth_1024/1023: Analyzing
+direct/cancel/depth_1024/1023
+                        time:   [4.1797 µs 4.5275 µs 4.9237 µs]
+Found 6 outliers among 100 measurements (6.00%)
+  1 (1.00%) high mild
+  5 (5.00%) high severe
+
+Benchmarking router/dispatch/no_match_add/1
+Benchmarking router/dispatch/no_match_add/1: Warming up for 3.0000 s
+Benchmarking router/dispatch/no_match_add/1: Collecting 100 samples in estimated 5.0019 s (8.3M iterations)
+Benchmarking router/dispatch/no_match_add/1: Analyzing
+router/dispatch/no_match_add/1
+                        time:   [239.28 ns 242.22 ns 245.02 ns]
+Found 2 outliers among 100 measurements (2.00%)
+  1 (1.00%) high mild
+  1 (1.00%) high severe
+Benchmarking router/dispatch/one_maker_match/1
+Benchmarking router/dispatch/one_maker_match/1: Warming up for 3.0000 s
+Benchmarking router/dispatch/one_maker_match/1: Collecting 100 samples in estimated 5.0018 s (5.4M iterations)
+Benchmarking router/dispatch/one_maker_match/1: Analyzing
+router/dispatch/one_maker_match/1
+                        time:   [294.05 ns 298.24 ns 302.47 ns]
+Found 2 outliers among 100 measurements (2.00%)
+  1 (1.00%) low mild
+  1 (1.00%) high severe
+Benchmarking router/dispatch/no_match_add/64
+Benchmarking router/dispatch/no_match_add/64: Warming up for 3.0000 s
+Benchmarking router/dispatch/no_match_add/64: Collecting 100 samples in estimated 5.0143 s (308k iterations)
+Benchmarking router/dispatch/no_match_add/64: Analyzing
+router/dispatch/no_match_add/64
+                        time:   [2.6763 µs 2.9085 µs 3.1312 µs]
+Found 3 outliers among 100 measurements (3.00%)
+  3 (3.00%) high mild
+Benchmarking router/dispatch/one_maker_match/64
+Benchmarking router/dispatch/one_maker_match/64: Warming up for 3.0000 s
+Benchmarking router/dispatch/one_maker_match/64: Collecting 100 samples in estimated 5.0744 s (318k iterations)
+Benchmarking router/dispatch/one_maker_match/64: Analyzing
+router/dispatch/one_maker_match/64
+                        time:   [2.1052 µs 2.1821 µs 2.2576 µs]
+Found 3 outliers among 100 measurements (3.00%)
+  3 (3.00%) high mild
+Benchmarking router/dispatch/no_match_add/1024
+Benchmarking router/dispatch/no_match_add/1024: Warming up for 3.0000 s
+Benchmarking router/dispatch/no_match_add/1024: Collecting 100 samples in estimated 5.9980 s (25k iterations)
+Benchmarking router/dispatch/no_match_add/1024: Analyzing
+router/dispatch/no_match_add/1024
+                        time:   [32.696 µs 34.478 µs 36.223 µs]
+Found 10 outliers among 100 measurements (10.00%)
+  8 (8.00%) high mild
+  2 (2.00%) high severe
+Benchmarking router/dispatch/one_maker_match/1024
+Benchmarking router/dispatch/one_maker_match/1024: Warming up for 3.0000 s
+Benchmarking router/dispatch/one_maker_match/1024: Collecting 100 samples in estimated 5.7959 s (25k iterations)
+Benchmarking router/dispatch/one_maker_match/1024: Analyzing
+router/dispatch/one_maker_match/1024
+                        time:   [29.859 µs 30.358 µs 30.812 µs]
+
+Benchmarking direct/limit_match_drop_excluded/full_one_maker
+Benchmarking direct/limit_match_drop_excluded/full_one_maker: Warming up for 3.0000 s
+Benchmarking direct/limit_match_drop_excluded/full_one_maker: Collecting 100 samples in estimated 5.0010 s (10M iterations)
+Benchmarking direct/limit_match_drop_excluded/full_one_maker: Analyzing
+direct/limit_match_drop_excluded/full_one_maker
+                        time:   [156.03 ns 157.15 ns 158.27 ns]
+Benchmarking direct/limit_match_drop_excluded/sweep_10_levels
+Benchmarking direct/limit_match_drop_excluded/sweep_10_levels: Warming up for 3.0000 s
+Benchmarking direct/limit_match_drop_excluded/sweep_10_levels: Collecting 100 samples in estimated 5.0036 s (2.3M iterations)
+Benchmarking direct/limit_match_drop_excluded/sweep_10_levels: Analyzing
+direct/limit_match_drop_excluded/sweep_10_levels
+                        time:   [1.1734 µs 1.1786 µs 1.1839 µs]
+
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1: Warming up for 3.0000 s
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1: Collecting 100 samples in estimated 5.0049 s (4.8M iterations)
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1: Analyzing
+router/dispatch_drop_excluded/one_maker_match/1
+                        time:   [243.92 ns 250.10 ns 256.77 ns]
+Found 10 outliers among 100 measurements (10.00%)
+  3 (3.00%) high mild
+  7 (7.00%) high severe
+Benchmarking router/dispatch_drop_excluded/one_maker_match/64
+Benchmarking router/dispatch_drop_excluded/one_maker_match/64: Warming up for 3.0000 s
+Benchmarking router/dispatch_drop_excluded/one_maker_match/64: Collecting 100 samples in estimated 5.0070 s (338k iterations)
+Benchmarking router/dispatch_drop_excluded/one_maker_match/64: Analyzing
+router/dispatch_drop_excluded/one_maker_match/64
+                        time:   [262.19 ns 276.43 ns 291.65 ns]
+Found 5 outliers among 100 measurements (5.00%)
+  5 (5.00%) high mild
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1024
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1024: Warming up for 3.0000 s
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1024: Collecting 100 samples in estimated 5.8953 s (25k iterations)
+Benchmarking router/dispatch_drop_excluded/one_maker_match/1024: Analyzing
+router/dispatch_drop_excluded/one_maker_match/1024
+                        time:   [314.17 ns 332.49 ns 352.80 ns]
+Found 2 outliers among 100 measurements (2.00%)
+  2 (2.00%) high mild
+
+     Running benches/replay.rs (target/release/deps/replay-638e7ddcc14886d8)
+Gnuplot not found, using plotters backend
+Benchmarking codec/decode_two_commands
+Benchmarking codec/decode_two_commands: Warming up for 3.0000 s
+Benchmarking codec/decode_two_commands: Collecting 100 samples in estimated 5.0132 s (1.3M iterations)
+Benchmarking codec/decode_two_commands: Analyzing
+codec/decode_two_commands
+                        time:   [3.8202 µs 3.8633 µs 3.9038 µs]
+Found 5 outliers among 100 measurements (5.00%)
+  3 (3.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking replay/end_to_end_memory_two_commands
+Benchmarking replay/end_to_end_memory_two_commands: Warming up for 3.0000 s
+Benchmarking replay/end_to_end_memory_two_commands: Collecting 100 samples in estimated 5.0027 s (879k iterations)
+Benchmarking replay/end_to_end_memory_two_commands: Analyzing
+replay/end_to_end_memory_two_commands
+                        time:   [5.4597 µs 5.5355 µs 5.6195 µs]
+Found 10 outliers among 100 measurements (10.00%)
+  1 (1.00%) high mild
+  9 (9.00%) high severe
+
+Benchmarking engine/one_maker_fill
+Benchmarking engine/one_maker_fill: Warming up for 3.0000 s
+Benchmarking engine/one_maker_fill: Collecting 100 samples in estimated 5.0024 s (4.6M iterations)
+Benchmarking engine/one_maker_fill: Analyzing
+engine/one_maker_fill   time:   [431.38 ns 438.11 ns 445.11 ns]
+

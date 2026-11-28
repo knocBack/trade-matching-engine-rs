@@ -215,6 +215,52 @@ fn benches(c: &mut Criterion) {
         );
     }
     group.finish();
+
+    // The groups above hand the book to the routine by value, so Criterion drops it
+    // inside the timed region (router cost then grows with symbol count because N books
+    // are torn down, not because dispatch is O(N): it is one HashMap lookup). These
+    // variants use `iter_batched_ref`, which drops the book outside the timed region.
+    let mut group = c.benchmark_group("direct/limit_match_drop_excluded");
+    for (name, levels, quantity) in [("full_one_maker", 1, 1), ("sweep_10_levels", 10, 10)] {
+        group.bench_function(name, |b| {
+            b.iter_batched_ref(
+                move || {
+                    (
+                        direct_book_with_asks(levels, 1),
+                        Some(limit("XYZ", 90_000, 3, Side::Buy, 200, quantity)),
+                    )
+                },
+                |(book, command)| {
+                    black_box(book.execute(command.take().unwrap()).unwrap());
+                },
+                BatchSize::SmallInput,
+            )
+        });
+    }
+    group.finish();
+
+    let mut group = c.benchmark_group("router/dispatch_drop_excluded");
+    for count in [1_usize, 64, 1024] {
+        group.bench_with_input(
+            BenchmarkId::new("one_maker_match", count),
+            &count,
+            |b, &count| {
+                b.iter_batched_ref(
+                    move || {
+                        (
+                            routed_book(count, true),
+                            Some(limit("S0000", 90_000, 3, Side::Buy, 100, 1)),
+                        )
+                    },
+                    |(book, command)| {
+                        black_box(book.execute(command.take().unwrap()).unwrap());
+                    },
+                    BatchSize::SmallInput,
+                )
+            },
+        );
+    }
+    group.finish();
 }
 
 criterion_group!(orderbook, benches);

@@ -38,3 +38,11 @@ errors and overload, held HTTP-wall p90 to 0.945500 ms, and delivered contiguous
 sequences without reader disconnect or resync. It met the carried one-second HTTP
 p90 threshold at the agreed offered rate. It establishes neither maximum QPS nor a
 WebSocket capacity claim.
+
+## Current measured results
+
+[`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) records the 2026-11-28 engine microbenchmarks,
+sustained order-flow throughput and the k6 order-command ramp through the HTTP path, with the
+machine, toolchain and exact commands. The k6 ramp there is the first measurement above the
+500 offered commands/s baseline; it is still co-located loopback evidence, not a capacity
+promise.

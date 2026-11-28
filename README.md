@@ -1,81 +1,185 @@
 # trade-rs
 
-A deterministic, high-throughput matching engine and agent-based market simulator, written in Rust.
+A deterministic limit order book matching engine in Rust, with an HTTP order API and a
+WebSocket market-data feed. Strict price-time priority, integer prices, and one writer thread
+that owns every book.
 
-## What this is
+[![CI](https://github.com/knocBack/trade-matching-engine-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/knocBack/trade-matching-engine-rs/actions/workflows/ci.yml)
 
-An in-memory Central Limit Order Book (CLOB) with strict price-time priority and an
-order-ingestion API, driven by a synthetic agent population modelled on the ABIDES
-simulation framework. WebSocket market data is available through the bounded M4 feed;
-asynchronous PostgreSQL persistence remains a later milestone.
+## Overview
 
-The longer-term PRD budget is sustained 15,000-20,000 orders/sec, sub-millisecond
-median matching latency, p99 under 5 ms, and stable memory. It is not the first HTTP
-benchmark gate: the deliberately modest M3 baseline is recorded in
-[docs/BENCHMARK.md](docs/BENCHMARK.md).
+- **Central limit order book.** Limit, market and cancel commands across a fixed set of
+  symbols. Orders match by best price first, then oldest first at a price (price-time
+  priority). A trade happens at the resting order's price.
+- **Deterministic.** The matching core has no I/O, clocks, threads or randomness: the order of
+  commands is its only notion of time. The same command tape produces byte-identical event
+  output on every replay, in a fresh process, which is checked in tests.
+- **Single-writer.** One engine thread owns all books. Other threads send it commands over a
+  bounded queue; nothing is shared, so there are no locks around the book and no races over
+  who fills first ([ADR-0003](docs/adr/0003-concurrency-model.md)).
+- **Exact arithmetic.** Prices are `i64` ticks and quantities are `u64` base units; no floating
+  point anywhere in matching ([ADR-0004](docs/adr/0004-fixed-point-prices.md)).
+- **Self-trade prevention.** If an incoming order meets a resting order from the same owner,
+  the resting order is cancelled and matching continues with the incoming remainder.
+- **Bounded by design.** The HTTP adapter rejects with `503` instead of queueing without limit,
+  and a WebSocket subscriber that falls behind is disconnected instead of buffered forever.
 
-Full requirements: [`docs/reference/PRD-final.pdf`](docs/reference/PRD-final.pdf).
+Status: milestones M0–M4 are done (order book, replay, HTTP, WebSocket feed). Persistence,
+a simulator workload and deployment are next; see the [roadmap](#roadmap).
 
-## Status
+## Architecture
 
-M0-M4 have landed: the workspace and light CI, the correct multi-symbol order book,
-deterministic offline replay, bounded HTTP adapter, and bounded WebSocket market-data
-feed. See
-[docs/ROADMAP.md](docs/ROADMAP.md) for the milestone sequence,
-[docs/BENCHMARK.md](docs/BENCHMARK.md) for the current M3 benchmark baseline, and
-[docs/adr/](docs/adr/) for the decision record.
-
-## How this repo is built
-
-Incrementally, and on purpose. Each milestone is a small, shippable step that leaves the
-system working - not a leap. A single Postgres pod before a pooler; a single engine process
-before a cluster; a measured bottleneck before an optimisation.
-
-Every non-obvious choice is written down as an Architecture Decision Record in
-[`docs/adr/`](docs/adr/): what the options were, what we picked, why, and what would make
-us revisit it. Performance claims ship with before/after numbers.
-
-## Layout
-
-```
-docs/
-  ROADMAP.md        milestone sequence
-  BENCHMARK.md      current M3 benchmark baseline
-  DELIVERY.md       how work ships: roles, PR contract, merge authority
-  PLAN-REVISION-REQUIREMENTS.md  written requirements for this documentation revision
-  PLAN-REVISION-SCENARIOS.md     independently authored scenarios for this revision
-  requirements/      milestone requirement contracts
-  scenarios/         independently authored milestone scenarios
-  RESOURCES.md      gathered source material, with what each one settles
-  adr/              architecture decision records
-  reference/        PRD and the ABIDES papers
+```mermaid
+flowchart LR
+    C["HTTP clients<br/>POST /orders · DELETE /orders/:id · GET /book"] --> A
+    subgraph P["trade-http process"]
+        A["HTTP adapter<br/>hyper + tokio<br/>in-flight limit 512"] -->|"try_send, never waits"| Q[("bounded command queue<br/>capacity 256")]
+        Q --> E["engine thread<br/>sole owner of every book<br/>assigns command index"]
+        E -->|"event batch (oneshot)"| A
+        E -->|"top-N L2 + trade + BBO,<br/>per-symbol sequence"| R[("per-symbol ring<br/>1,024 events")]
+        R --> W["WebSocket tasks<br/>one symbol per connection"]
+    end
+    A -.->|"503 when full"| C
+    W --> S["subscribers<br/>trade ticks · BBO · L2"]
 ```
 
-## How work ships
+| Crate | Role |
+|---|---|
+| [`crates/orderbook`](crates/orderbook) | The matching core: `OrderBook` (one symbol) and `MultiSymbolBook` (a fixed registry of independent books). Synchronous, no I/O. |
+| [`crates/replay`](crates/replay) | The `Engine` command-in/events-out loop, the command and event tape formats, and the `trade-replay` binary for offline deterministic replay. |
+| [`crates/http`](crates/http) | The `trade-http` server: bounded HTTP/1.1 order API and the WebSocket market-data feed. |
 
-The three delivery roles remain implementer, scenario/test author, and reviewer.
-Every shipment also starts from a written requirement: its author need only differ
-from the scenario author, and a reviewer may author it. That is an independence
-check, not a mandatory fourth role.
+Inside a book, each side is a `BTreeMap` of price levels, each level is a FIFO `VecDeque` of
+resting orders, and a `HashMap` finds an order's level for cancels
+([ADR-0002](docs/adr/0002-book-data-structure.md)). The engine thread publishes each command's
+events to the market-data ring; JSON encoding and socket writes happen in separate tasks, off
+the engine thread. Full wire formats are in [docs/HTTP.md](docs/HTTP.md) and
+[docs/requirements/M4.md](docs/requirements/M4.md).
 
-Every PR carries written requirements, scenarios, E2E and validation results, and a
-reviewer verdict with two parts: requirement conformance and whether focused captain
-attention is needed. The captain approves every merge.
+## Results
 
-The full contract: [`docs/DELIVERY.md`](docs/DELIVERY.md).
+Measured on 2026-11-28 on an Apple M1 (8 logical CPUs, 16 GiB, macOS 15.7.3), rustc 1.87.0,
+release profile. The machine was a shared workstation, not an isolated benchmark host, and the
+numbers move by tens of percent between runs. The complete method, raw output and caveats are
+in [docs/benchmarks/RESULTS.md](docs/benchmarks/RESULTS.md).
 
-## HTTP adapter (M3)
+| What | Result | Command |
+|---|---|---|
+| One limit order fills one resting order (raw book) | ~0.16 µs (book dropped outside the timer), ~0.22 µs (included) | `cargo bench -p trade-orderbook --bench orderbook` |
+| Limit order sweeps 10 price levels (raw book) | ~1.1 µs (1.0–1.3 µs across runs) | same |
+| One match through the replay engine loop (builds event records) | ~0.44 µs | `cargo bench -p trade-replay --bench replay` |
+| Cancel from a level 1,000+ orders deep | 4.5–6.3 µs (linear scan; see limitations) | `cargo bench -p trade-orderbook --bench orderbook` |
+| Mixed order flow, one thread, ~2,000 resting orders | 7.1–7.5 M orders/s median; per-command p50 125 ns, p99 417 ns, p99.9 1.3–1.6 µs | `cargo bench -p trade-orderbook --bench order_flow` |
+| HTTP, loopback, k6 on the same host, 4 symbols, ≤ 10,000 orders/s | every request `200`; p50 0.05–0.2 ms, p99 0.5–1.0 ms | `loadtest/run.sh <dir> 1000 5000 10000` |
+| HTTP, 15,000 orders/s offered | no errors in two of three runs; p99 2.5 ms and 4.6 ms (6.9 ms in a run overlapping heavy host load) | `loadtest/run.sh <dir> 15000` |
+| HTTP, 20,000 orders/s offered | degraded: p99 23 ms, queue full, connection limit hit | `loadtest/run.sh <dir> 20000` |
+| HTTP + 8 WebSocket subscribers, 500 orders/s for 120 s | p90 0.9455 ms, 0 errors, no subscriber disconnects (recorded 2026-09-29, not re-run) | [M4 evidence](docs/evidence/M4/baseline-2026-09-29/README.md) |
 
-`cargo run --release -p trade-http -- --symbols BTC-USD,ETH-USD` starts the
-bounded HTTP/1.1 adapter over M2. See [HTTP.md](docs/HTTP.md) for endpoints,
-finite limits, graceful drain and benchmark reproduction.
+The first four rows time the library in-process and are not request latency: the HTTP rows
+include parsing, queueing, JSON and the loopback socket. The mixed-flow throughput is a single
+thread with no I/O, so it is an upper bound on what the engine can do, not what the server
+delivers. The HTTP numbers are limited by the HTTP layer, k6 competing for the same cores and
+the default limits (queue 256, 1,024 connections), not by matching.
 
-## Market-data contract (M4)
+Not claimed: a maximum throughput, results from a separate load-generator machine, WebSocket
+capacity, persistence, or scaling beyond one process. The long-term target of sustained
+15,000–20,000 orders/s with p99 under 5 ms is a goal; it was met at 15,000/s in two of three
+runs and not at 20,000/s.
 
-The normative WebSocket v1 contract is
-[docs/requirements/M4.md](docs/requirements/M4.md); its independent acceptance inventory
-is [docs/scenarios/M4.md](docs/scenarios/M4.md). Together they specify a one-symbol
-feed, per-process stream identity, per-symbol contiguous sequences, initial L2 baseline,
-reconnect-only resynchronisation, and bounded slow-consumer disconnection. The runtime
-endpoint is `GET /market-data?symbol=<symbol>` with the exact
-`trade-rs.market-data.v1` WebSocket subprotocol.
+## Run it
+
+```sh
+# Test (27 tests: property tests against an independent model, golden replay bytes, HTTP, WebSocket)
+cargo test --workspace
+
+# Benchmarks
+cargo bench -p trade-orderbook --bench orderbook -p trade-replay --bench replay   # Criterion
+cargo bench -p trade-orderbook --bench order_flow -- --json /tmp/order_flow.json   # throughput + percentiles
+
+# Run the server
+cargo run --release -p trade-http -- --symbols A,B,C,D
+
+# Send orders
+curl -sS localhost:8080/orders -H 'Content-Type: application/json' \
+  -d '{"type":"limit","symbol":"A","order_id":1,"owner_id":7,"side":"sell","price_ticks":100,"quantity":10}'
+curl -sS localhost:8080/orders -H 'Content-Type: application/json' \
+  -d '{"type":"limit","symbol":"A","order_id":2,"owner_id":8,"side":"buy","price_ticks":100,"quantity":4}'
+curl -sS 'localhost:8080/book?symbol=A'
+curl -sS -X DELETE 'localhost:8080/orders/1?symbol=A'
+
+# Market data: WebSocket upgrade on GET /market-data?symbol=A
+# with subprotocol trade-rs.market-data.v1 (first frame is an L2 snapshot)
+
+# Load test the HTTP path (needs k6)
+cargo build --release -p trade-http
+loadtest/run.sh /tmp/k6-out 1000 5000 10000 15000
+python3 loadtest/summarize.py /tmp/k6-out
+
+# Replay a command tape offline; the output is byte-identical every run
+cargo run --release -p trade-replay -- \
+  crates/replay/tests/fixtures/prevention-continuation.commands.jsonl /tmp/events.jsonl
+```
+
+CI runs `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test --workspace` on every
+pull request.
+
+## Design decisions and limitations
+
+Decisions are written up as [architecture decision records](docs/adr/) with the options that
+were rejected:
+
+| Decision | Why | ADR |
+|---|---|---|
+| Rust | No garbage collector and explicit ownership make the single-writer rule something the compiler enforces. A learning choice as much as a performance one; Go was not ruled out as fast enough. | [0001](docs/adr/0001-rust-over-go.md) |
+| `BTreeMap` of levels, `VecDeque` per level | Shortest path to a correct book. Cancel is the known cost. | [0002](docs/adr/0002-book-data-structure.md) |
+| One writer thread, bounded queue | Price-time priority is a total order, so parallel writers would make fills depend on thread scheduling. | [0003](docs/adr/0003-concurrency-model.md) |
+| Integer ticks | Equality at a price level must be exact. | [0004](docs/adr/0004-fixed-point-prices.md) |
+| Agents as ordinary clients | The simulator talks to the engine over the same API as anyone else. | [0005](docs/adr/0005-abides-as-clients.md) |
+| One process before any cluster | Add infrastructure only when a measurement asks for it. | [0006](docs/adr/0006-monolith-first.md) |
+| Many symbols, one engine thread | Books are isolated now, so splitting by symbol later does not change them. | [0007](docs/adr/0007-multi-symbol-single-thread.md) |
+
+Known limitations:
+
+- **Cancel scans its price level.** It is O(orders at that level): about 0.2 µs when the level
+  holds one order and 4.5–6.3 µs at 1,024. A linked-list or arena design would make it O(1);
+  that is deferred until a measurement shows it matters.
+- **One thread for every symbol.** One busy symbol slows the others. Sharding by symbol is
+  possible because books never touch each other, but it is not built.
+- **In memory only.** There is no persistence or journal; a restart starts with empty books.
+- **Narrow order model.** Limit (good until cancelled), market and cancel. No order modify,
+  immediate-or-cancel, fill-or-kill, stop orders or auctions. The symbol set is fixed at start.
+- **Per-command work on the engine thread.** Each successful command also builds a top-N L2
+  snapshot and publishes to the market-data ring before the next command runs.
+- **No authentication or TLS** on the HTTP adapter; it listens on loopback by default.
+- **The feed is not a replay service.** A gap or a slow subscriber ends the connection; the
+  recovery path is to reconnect and read a fresh initial snapshot.
+- **Benchmarks are single-machine, co-located and noisy.** See the results page for scope.
+
+## Roadmap
+
+Each step ships something that works and is measured before the next is added
+([docs/ROADMAP.md](docs/ROADMAP.md)).
+
+| | Milestone | State |
+|---|---|---|
+| M0 | Workspace and CI | done |
+| M1 | Multi-symbol order book with property tests | done |
+| M2 | Engine loop and deterministic offline replay | done |
+| M3 | Bounded HTTP order API and first load baseline | done |
+| M4 | WebSocket market-data feed | done |
+| M5a/b | Simulated agent workload with stage timestamps; latency histograms with attribution | next |
+| M6 | Asynchronous PostgreSQL persistence off the matching thread | planned |
+| M7 | Containers and a small single-node Kubernetes deployment | planned |
+| M8 | Load from a separate machine | planned |
+| M9 | Journal, snapshots and replay-based recovery | planned |
+
+## Documentation
+
+[docs/HTTP.md](docs/HTTP.md) HTTP API, limits and flags ·
+[docs/requirements/M4.md](docs/requirements/M4.md) WebSocket v1 contract ·
+[docs/benchmarks/RESULTS.md](docs/benchmarks/RESULTS.md) measured results ·
+[docs/BENCHMARK.md](docs/BENCHMARK.md) baseline definitions ·
+[docs/adr/](docs/adr/) decisions ·
+[docs/DELIVERY.md](docs/DELIVERY.md) how changes are reviewed and merged ·
+[docs/RESOURCES.md](docs/RESOURCES.md) source material ·
+[docs/reference/](docs/reference/) PRD and ABIDES papers
