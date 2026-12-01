@@ -1,0 +1,13 @@
+{
+  "bench": "order_flow",
+  "commands": 1000000,
+  "seed": "0x9e3779b97f4a7c15",
+  "os": "macos",
+  "arch": "aarch64",
+  "logical_cpus": 8,
+  "mix": {"limit": 495898, "limit_rested": 485784, "market": 76649, "cancel": 427453, "fills": 124785, "self_trade_cancels": 2044},
+  "book_depth": {"mean_resting_orders": 1992, "final_resting_orders": 2000, "final_price_levels": 60},
+  "throughput_orders_per_s": {"runs": 7, "median": 7146507, "min": 5671618, "max": 7973817},
+  "latency_ns": {"passes": 3, "p50": 125, "p90": 208, "p99": 417, "p99_9": 1583, "max": 378083},
+  "timer_floor_ns": {"p50": 0, "p90": 42, "p99": 42, "p99_9": 83, "max": 321292}
+}

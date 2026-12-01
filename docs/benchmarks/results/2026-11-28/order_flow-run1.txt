@@ -1,0 +1,6 @@
+order_flow: 1000000 commands, seed 0x9e3779b97f4a7c15, single OrderBook, one thread
+mix: 495898 limit (485784 rested), 76649 market, 427453 cancel; 124785 fills, 2044 self-trade cancels
+book depth: mean 1992 resting orders while generating; final 2000 across 60 price levels
+throughput (7 runs, orders/s): median 7146507, min 5671618, max 7973817
+latency (3 passes, median of per-pass ns): p50 125 p90 208 p99 417 p99.9 1583 max 378083
+timer floor (empty loop, ns): p50 0 p90 42 p99 42 p99.9 83 max 321292

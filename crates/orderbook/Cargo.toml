@@ -11,3 +11,7 @@ proptest = "1.6"
 [[bench]]
 name = "orderbook"
 harness = false
+
+[[bench]]
+name = "order_flow"
+harness = false
